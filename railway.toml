@@ -1,0 +1,41 @@
+# railway.toml — deploy both services from this repo
+# Docs: https://docs.railway.app/reference/config-as-code
+
+[build]
+builder = "nixpacks"
+
+[[services]]
+name = "burnout-api"
+
+[services.source]
+  root = "backend"
+
+[services.build]
+  buildCommand = "npm install"
+  startCommand = "node server.js"
+
+[services.deploy]
+  healthcheckPath = "/health"
+  healthcheckTimeout = 30
+  restartPolicyType = "on_failure"
+  restartPolicyMaxRetries = 3
+
+[[services.variables]]
+  name = "NODE_ENV"
+  value = "production"
+
+# Mount persistent volume for SQLite
+[[services.volumes]]
+  mountPath = "/data"
+
+# ---
+
+[[services]]
+name = "burnout-frontend"
+
+[services.source]
+  root = "frontend"
+
+[services.build]
+  buildCommand = "npm install && npm run build"
+  startCommand = "npx serve dist -l $PORT"
